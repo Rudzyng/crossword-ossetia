@@ -1,28 +1,27 @@
-import requests
+import re
 
 from flask import session
 
+from utils.api import APIError, request_json, session_path
 
-API_URL = "http://158.160.104.26:9001/api"
 
+def add_points(amount: int, mission_id: int = 0, delta_time: str = "00:00:00") -> int:
+    if session.get("user_id") is None:
+        raise APIError("Начисление очков доступно только авторизованным игрокам.")
+    if not isinstance(amount, int) or amount <= 0:
+        raise APIError("Количество начисляемых очков должно быть положительным целым числом.")
+    if not re.fullmatch(r"\d{2}:[0-5]\d:[0-5]\d", delta_time):
+        raise APIError("Время игры должно иметь формат HH:MM:SS.")
 
-def add_points(amount: int) -> int:
-    user_id = session.get("user_id")
-
-    if not user_id:
-        raise Exception("Не записан user_id в сессию.")
-
-    response = requests.post(
-        f"{API_URL}/users/{user_id}/points", json={"amount": amount}
+    data = request_json(
+        "POST",
+        f"{session_path()}/points",
+        json={"points": amount, "missionId": mission_id, "deltaTime": delta_time},
     )
 
-    if response.status_code != 200:
-        raise Exception(f"Ошибка API: {response.text}")
+    points = data.get("Points", data.get("points"))
+    if not isinstance(points, int):
+        raise APIError("Портал не вернул корректное количество очков.")
 
-    data = response.json()
-    points = data.get("newTotalPoints")
-
-    if not points:
-        raise Exception("Произошла ошибка!")
-
+    session["user_points"] = points
     return points

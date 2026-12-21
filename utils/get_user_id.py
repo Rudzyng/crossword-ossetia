@@ -1,32 +1,26 @@
 from flask import session
-import requests
+
+from utils.api import APIError, new_session_id, request_json, save_player
 
 
-API_URL = "http://158.160.104.26:9001/api"
+def get_user_id(login: str, password: str) -> int:
+    if not login or not password:
+        raise APIError("Введите логин и пароль.")
 
+    session_id = session.get("session_id") or new_session_id()
+    data = request_json(
+        "POST",
+        "/account/login",
+        json={"sessionId": session_id, "login": login, "password": password},
+    )
 
-def get_user_id(email, password):
+    if data.get("userId") is None:
+        raise APIError("Неверный логин или пароль.")
 
-    if not (email and password):
-        raise Exception("Неправильные данные!")
+    new_session = data.get("sessionId")
+    if not isinstance(new_session, str) or not new_session:
+        raise APIError("Портал не вернул идентификатор сессии.")
 
-    user_data = {"email": email, "password": password}
-
-    response = requests.post(f"{API_URL}/account/login", json=user_data)
-
-    if response.status_code != 200:
-        raise Exception(f"Ошибка API: {response.text}")
-
-    data = response.json()
-    user_id = None
-
-    if isinstance(data, str):
-        user_id = data
-    elif isinstance(data, dict):
-        user_id = data.get("userId")
-
-    if not user_id:
-        raise Exception("Не получен ID пользователя")
-    session["user_id"] = user_id
-
-    return user_id
+    save_player(data)
+    session["session_id"] = new_session
+    return data["userId"]
