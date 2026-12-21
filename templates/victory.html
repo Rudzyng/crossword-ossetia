@@ -3,6 +3,9 @@
 <div class="margin-block">
     <h1>ПОЗДРАВЛЯЕМ</h1>
     <h3>Вы решили кроссворд</h3>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="alert alert-{{ category }}">{{ message }}</p>
+    {% endfor %}
 </div>
 <div class="margin-block">
     <a class="button" href="/">Вернуться на главную</a>

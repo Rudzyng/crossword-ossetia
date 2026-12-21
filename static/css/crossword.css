@@ -1,11 +1,11 @@
 @font-face {
 	font-family: 'VAG World Bold';
-	src: url('../fonts/vag_world_bold.eot'); /* IE 9 Compatibility Mode */
-	src: url('../fonts/vag_world_bold.eot?#iefix') format('embedded-opentype'), /* IE < 9 */
-		url('../fonts/vag_world_bold.woff2') format('woff2'), /* Super Modern Browsers */
-		url('../fonts/vag_world_bold.woff') format('woff'), /* Firefox >= 3.6, any other modern browser */
-		url('../fonts/vag_world_bold.ttf') format('truetype'), /* Safari, Android, iOS */
-		url('../fonts/vag_world_bold.svg#vag_world_bold') format('svg'); /* Chrome < 4, Legacy iOS */
+	src: url('../fonts/vag_world_bold.eot');
+	src: url('../fonts/vag_world_bold.eot?#iefix') format('embedded-opentype'),
+		url('../fonts/vag_world_bold.woff2') format('woff2'),
+		url('../fonts/vag_world_bold.woff') format('woff'),
+		url('../fonts/vag_world_bold.ttf') format('truetype'),
+		url('../fonts/vag_world_bold.svg#vag_world_bold') format('svg');
 }
 
 .margin-block {
